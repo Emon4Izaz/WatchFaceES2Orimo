@@ -1,0 +1,111 @@
+name: Build Updatable Android APK
+
+on:
+  push:
+    branches:
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build & Publish ES2 Face Studio APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK & accept licenses
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare consistent signing keystore (enables in-place APK updates)
+        run: |
+          if [ -f "debug.keystore.base64" ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+            echo "Decoded repository debug.keystore from debug.keystore.base64"
+          else
+            echo "Warning: debug.keystore.base64 not found; generating fallback debug.keystore"
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Extract app version metadata
+        id: version
+        run: |
+          VERSION_NAME=$(grep -E '^\s*versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+          VERSION_CODE=$(grep -E '^\s*versionCode\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*=\s*([0-9]+).*/\1/')
+          echo "name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "Detected ES2 Face Studio v${VERSION_NAME} (versionCode=${VERSION_CODE})"
+
+      - name: Run unit tests
+        run: |
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew :app:testDebugUnitTest --no-daemon
+          else
+            gradle :app:testDebugUnitTest --no-daemon
+          fi
+
+      - name: Build signed updatable APK
+        run: |
+          if [ -f "./gradlew" ]; then
+            ./gradlew assembleDebug --no-daemon
+          else
+            gradle assembleDebug --no-daemon
+          fi
+
+      - name: Package versioned APK
+        id: package
+        run: |
+          APK_SRC=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          if [ -z "$APK_SRC" ]; then
+            echo "No APK found in app/build/outputs/apk/debug!"
+            exit 1
+          fi
+          mkdir -p release-artifacts
+          APK_NAME="ES2FaceStudio-v${{ steps.version.outputs.name }}-b${{ steps.version.outputs.code }}.apk"
+          cp "$APK_SRC" "release-artifacts/${APK_NAME}"
+          echo "apk_path=release-artifacts/${APK_NAME}" >> "$GITHUB_OUTPUT"
+          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+          ls -lh "release-artifacts/${APK_NAME}"
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ES2FaceStudio-v${{ steps.version.outputs.name }}-b${{ steps.version.outputs.code }}
+          path: ${{ steps.package.outputs.apk_path }}
+          retention-days: 90
+
+      - name: Publish GitHub Release with downloadable APK
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.name }}
+          name: ES2 Face Studio v${{ steps.version.outputs.name }} (Build ${{ steps.version.outputs.code }})
+          body: |
+            Automated build of **ES2 Face Studio v${{ steps.version.outputs.name }}** (`versionCode = ${{ steps.version.outputs.code }}`).
+
+            - Signed with the persistent repository keystore so you can install directly over previous versions without losing templates or custom fonts.
+            - Download **${{ steps.package.outputs.apk_name }}** below to update on your Android device.
+          files: ${{ steps.package.outputs.apk_path }}
+          make_latest: true

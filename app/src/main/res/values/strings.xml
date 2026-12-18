@@ -1,0 +1,75 @@
+<resources>
+    <string name="app_name">ES2 Face Studio</string>
+
+    <!-- Navigation -->
+    <string name="nav_studio">Studio</string>
+    <string name="nav_watch">Watch</string>
+    <string name="nav_console">Console</string>
+
+    <!-- Top bar & status -->
+    <string name="device_model_badge">OSW-810 · 410×502</string>
+    <string name="status_disconnected">Disconnected</string>
+    <string name="status_scanning">Scanning BLE…</string>
+    <string name="status_connecting">Connecting GATT…</string>
+    <string name="status_discovering">Discovering 16186f00…</string>
+    <string name="status_subscribing">Enabling 6f01–6f05…</string>
+    <string name="status_negotiating_mtu">Negotiating MTU…</string>
+    <string name="status_ready">Connected</string>
+    <string name="status_uploading">Uploading…</string>
+    <string name="status_verifying">Verifying on Watch…</string>
+    <string name="status_installed">Installed &amp; Applied</string>
+
+    <!-- Studio Editor -->
+    <string name="tab_artwork">Artwork</string>
+    <string name="tab_layout">Layout &amp; Tint</string>
+    <string name="tab_binary">Binary</string>
+    <string name="action_pick_photo">Photo</string>
+    <string name="action_import_template">Template</string>
+    <string name="action_export_bin">Export .bin</string>
+    <string name="action_upload_watch">Upload to Watch</string>
+    <string name="action_reset_transform">Reset Framing</string>
+    <string name="hint_drag_pinch">Pinch to zoom · Drag to pan</string>
+    <string name="layout_top_right">Top-Right</string>
+    <string name="layout_bottom_left">Bottom-Left</string>
+    <string name="layout_custom_v255">Custom V255</string>
+    <string name="label_brightness">Brightness</string>
+    <string name="label_contrast">Contrast</string>
+    <string name="label_saturation">Saturation</string>
+    <string name="label_scrim">Clock Scrim</string>
+    <string name="label_corner_radius">Corner Radius</string>
+    <string name="label_text_tint">Clock Text Tint (RGB ≥ 8)</string>
+    <string name="label_preview_clock">Live System Clock</string>
+    <string name="label_show_date">Show Date &amp; Day</string>
+    <string name="label_show_metrics">Show Steps &amp; Battery</string>
+
+    <!-- BLE Watch Screen -->
+    <string name="action_scan_ble">Scan for ES 2</string>
+    <string name="action_stop_scan">Stop Scan</string>
+    <string name="action_disconnect">Disconnect</string>
+    <string name="action_refresh_faces">Refresh Watch Faces</string>
+    <string name="action_import_raw_bin">Import .bin File</string>
+    <string name="action_upload_raw_bin">Upload Imported .bin</string>
+    <string name="action_cancel_upload">Cancel Upload</string>
+    <string name="action_grant_ble_permissions">Grant Bluetooth Permissions</string>
+    <string name="ble_permission_rationale">Bluetooth Scan and Connect permissions are required to discover your oraimo Watch ES 2 (OSW-810) and upload watch faces over GATT 16186f00.</string>
+    <string name="ble_no_devices_yet">Tap Scan to find nearby oraimo Watch ES 2 (OSW-810) devices advertising ZH Apricot BLE.</string>
+    <string name="ble_show_all_devices">Show all BLE devices</string>
+
+    <!-- Console Screen -->
+    <string name="action_clear_logs">Clear</string>
+    <string name="action_copy_logs">Copy Trace</string>
+    <string name="label_inter_packet_delay">Inter-Packet Delay (6f04)</string>
+    <string name="console_empty_hint">BLE frames, ZH Apricot handshakes, and binary compile logs will appear here in real time.</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_watch_preview">Interactive oraimo Watch ES 2 face preview</string>
+    <string name="cd_pick_photo">Pick photo from gallery</string>
+    <string name="cd_upload">Upload watch face over Bluetooth</string>
+    <string name="cd_export">Export compiled binary file</string>
+    <string name="cd_import_template">Import official template binary file</string>
+    <string name="cd_bluetooth">Bluetooth connection status</string>
+    <string name="cd_delete_face">Remove watch face from watch</string>
+    <string name="cd_apply_face">Apply watch face on watch</string>
+    <string name="cd_copy_trace">Copy hex trace to clipboard</string>
+    <string name="cd_clear_trace">Clear protocol trace</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "ES2 Face Studio",
+  "description": "Custom watch face editor, binary compiler, and BLE uploader for oraimo Watch ES 2 (OSW-810, ZH Apricot protocol).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
